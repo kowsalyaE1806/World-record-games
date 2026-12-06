@@ -1,0 +1,10 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+
+# Local Node / test dependencies if added later
+node_modules/
+.env
