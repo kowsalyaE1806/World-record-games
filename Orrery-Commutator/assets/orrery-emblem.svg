@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="emblemGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#48d8ff" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#0f2547" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#050814" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe29a"/>
+      <stop offset="50%" stop-color="#d49b35"/>
+      <stop offset="100%" stop-color="#7c5218"/>
+    </linearGradient>
+    <radialGradient id="plasmaOrb" cx="38%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#7ce8ff"/>
+      <stop offset="75%" stop-color="#1996e6"/>
+      <stop offset="100%" stop-color="#073b75"/>
+    </radialGradient>
+  </defs>
+  <circle cx="110" cy="110" r="105" fill="url(#emblemGlow)"/>
+  <circle cx="110" cy="110" r="92" fill="none" stroke="url(#brassGrad)" stroke-width="4" stroke-dasharray="28 10 8 10"/>
+  <circle cx="110" cy="110" r="80" fill="none" stroke="#8a5d22" stroke-width="1.5"/>
+  <circle cx="110" cy="110" r="64" fill="none" stroke="url(#brassGrad)" stroke-width="5" stroke-dasharray="42 14"/>
+  <circle cx="110" cy="110" r="42" fill="none" stroke="#48d8ff" stroke-width="2" stroke-dasharray="14 8" opacity="0.8"/>
+  <line x1="110" y1="12" x2="110" y2="30" stroke="#ffd166" stroke-width="2.5"/>
+  <line x1="110" y1="190" x2="110" y2="208" stroke="#ffd166" stroke-width="2.5"/>
+  <line x1="12" y1="110" x2="30" y2="110" stroke="#ffd166" stroke-width="2.5"/>
+  <line x1="190" y1="110" x2="208" y2="110" stroke="#ffd166" stroke-width="2.5"/>
+  <circle cx="174" cy="110" r="7" fill="url(#brassGrad)" stroke="#1b1206" stroke-width="1.5"/>
+  <circle cx="65" cy="65" r="6" fill="url(#plasmaOrb)"/>
+  <circle cx="110" cy="110" r="17" fill="url(#plasmaOrb)" stroke="#ffd166" stroke-width="2.5"/>
+</svg>
