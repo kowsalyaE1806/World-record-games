@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Monsoon Archimedes — Master Archimedes' principle, buoyancy, and balance to pilot the amphibious MK-IV rover across flooded monsoon sectors." />
+  <meta name="theme-color" content="#0b1822" />
+  <meta property="og:title" content="Monsoon Archimedes — Amphibious 2D Vehicle Adventure" />
+  <meta property="og:description" content="Cross rainy roads, flooded villages, and storm currents using real-time Archimedes buoyancy and Hydro Surge mechanics." />
+  <meta property="og:type" content="website" />
+  <title>Monsoon Archimedes — Amphibious 2D Vehicle Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/hud.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="gameCanvas" aria-label="Monsoon Archimedes game viewport"></canvas>
+
+    <!-- Rainy Atmosphere Overlay (subtle vignette) -->
+    <div class="rain-vignette" aria-hidden="true"></div>
+
+    <!-- IN-GAME HUD -->
+    <header id="hud" class="hud hidden" aria-label="Vehicle Telemetry and Controls">
+      <div class="hud-left">
+        <div class="hud-card level-badge">
+          <span class="hud-label">SECTOR</span>
+          <span id="hudLevelName" class="hud-value">LVL 1 · RAINY ROADS</span>
+        </div>
+
+        <div class="hud-card meter-card">
+          <div class="meter-row">
+            <span class="hud-label">CONDITION</span>
+            <span id="hudConditionText" class="hud-value">100%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudConditionBar" class="progress-fill condition-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="hud-card meter-card">
+          <div class="meter-row">
+            <span class="hud-label">HYDRO SURGE [SPACE]</span>
+            <span id="hudEnergyText" class="hud-value">100%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudEnergyBar" class="progress-fill energy-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-card distance-card">
+          <div class="meter-row">
+            <span class="hud-label">DISTANCE TO SHELTER</span>
+            <span id="hudDistanceText" class="hud-value">0 / 500 m</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudDistanceBar" class="progress-fill distance-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="hud-stats-row">
+          <div class="hud-mini-stat">
+            <span class="hud-label">SPEED</span>
+            <span id="hudSpeedText" class="hud-value">0 km/h</span>
+          </div>
+          <div class="hud-mini-stat">
+            <span class="hud-label">WATER DEPTH</span>
+            <span id="hudDepthText" class="hud-value">0.0 m · Dry</span>
+          </div>
+          <div class="hud-mini-stat">
+            <span class="hud-label">BUOYANCY</span>
+            <span id="hudBuoyancyText" class="hud-value">0%</span>
+          </div>
+          <div class="hud-mini-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hudScoreText" class="hud-value">0</span>
+          </div>
+          <div class="hud-mini-stat">
+            <span class="hud-label">TIME</span>
+            <span id="hudTimerText" class="hud-value">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnAudioHud" class="hud-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Audio">
+          <span id="hudAudioIcon">🔊</span>
+        </button>
+        <button id="btnRestartHud" class="hud-btn" type="button" title="Restart Level (R)">
+          ↻ Restart
+        </button>
+        <button id="btnPauseHud" class="hud-btn primary" type="button" title="Pause Game (P / Esc)">
+          ❚❚ Pause
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Contextual Tip / Warning Banner -->
+    <div id="hudBanner" class="hud-banner hidden" role="status"></div>
+
+    <!-- Optional On-Screen Touch / Mouse Controls Bar (Bottom) -->
+    <div id="touchControls" class="touch-controls hidden" aria-label="On-screen driving controls">
+      <div class="touch-group">
+        <button id="btnCtrlLeft" class="ctrl-btn" type="button" title="Brake / Reverse (A / Left)">◀ Brake</button>
+        <button id="btnCtrlRight" class="ctrl-btn" type="button" title="Accelerate (D / Right)">Drive ▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="btnCtrlTiltBack" class="ctrl-btn" type="button" title="Pitch Nose Up (W / Up)">↺ Tilt Up</button>
+        <button id="btnCtrlSurge" class="ctrl-btn surge-btn" type="button" title="Archimedes Buoyancy Surge (Space)">▲ Hydro Surge</button>
+        <button id="btnCtrlTiltFwd" class="ctrl-btn" type="button" title="Pitch Nose Down (S / Down)">↻ Tilt Down</button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="screenMainMenu" class="overlay-screen" role="dialog" aria-modal="true" aria-label="Main Menu">
+      <div class="panel menu-panel">
+        <img src="assets/images/logo.svg" alt="Monsoon Archimedes Logo" class="menu-logo" />
+        <h1 class="game-title">MONSOON ARCHIMEDES</h1>
+        <p class="game-subtitle">
+          Master Archimedes' principle, buoyancy, and balance to navigate flooded monsoon terrain in the amphibious rover <strong>MK-IV</strong>.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btnStartGame" class="btn btn-primary btn-lg" type="button">Start Expedition</button>
+          <button id="btnLevelSelect" class="btn btn-secondary" type="button">Select Level (1–3)</button>
+          <button id="btnInstructions" class="btn btn-secondary" type="button">Controls &amp; Physics Guide</button>
+          <button id="btnAudioMenu" class="btn btn-ghost" type="button">Sound: ON</button>
+        </div>
+
+        <div class="menu-footer">
+          <span>Controls: <strong>A / D</strong> or <strong>← / →</strong> Drive &middot; <strong>W / S</strong> or <strong>↑ / ↓</strong> Balance &middot; <strong>Space</strong> Buoyancy Surge</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screenLevelSelect" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Level Selection">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <h2>Select Monsoon Sector</h2>
+          <button id="btnBackFromLevels" class="btn btn-ghost" type="button">← Back</button>
+        </div>
+        <div id="levelCardsContainer" class="level-grid">
+          <!-- Populated dynamically by js/ui.js for the 3 levels -->
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <section id="screenInstructions" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Game Instructions">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <h2>Expedition Manual &amp; Archimedes Physics</h2>
+          <button id="btnBackFromInstructions" class="btn btn-ghost" type="button">← Back</button>
+        </div>
+
+        <div class="manual-grid">
+          <div class="manual-card">
+            <h3>Vehicle Controls</h3>
+            <ul class="key-list">
+              <li><kbd>D</kbd> / <kbd>→</kbd> <span>Accelerate forward (wheels on road, hydro-jet in water)</span></li>
+              <li><kbd>A</kbd> / <kbd>←</kbd> <span>Brake / Reverse</span></li>
+              <li><kbd>W</kbd> / <kbd>↑</kbd> <span>Pitch nose up (lean back for climbs &amp; waves)</span></li>
+              <li><kbd>S</kbd> / <kbd>↓</kbd> <span>Pitch nose down (land smoothly off ramps)</span></li>
+              <li><kbd>Space</kbd> <span><strong>Hydro Surge</strong> — inflate auxiliary pontoons for extra buoyancy</span></li>
+              <li><kbd>P</kbd> / <kbd>Esc</kbd> <span>Pause / Resume &nbsp;|&nbsp; <kbd>R</kbd> Quick Restart &nbsp;|&nbsp; <kbd>M</kbd> Mute</span></li>
+            </ul>
+          </div>
+
+          <div class="manual-card">
+            <h3>Archimedes Buoyancy &amp; Hazards</h3>
+            <p>
+              <strong>Buoyancy (F<sub>b</sub> = &rho; &middot; V<sub>sub</sub> &middot; g):</strong> As your rover enters flooded roads, displaced water generates upward buoyant force along 5 hull stations, keeping you afloat and naturally balancing pitch.
+            </p>
+            <p>
+              <strong>Water Resistance &amp; Currents:</strong> Deep water slows movement via hydrodynamic drag. In severe storms, currents push against your hull—activate <strong>Hydro Surge</strong> to rise higher and slice through currents!
+            </p>
+            <p>
+              <strong>Items &amp; Obstacles:</strong> Collect cyan <strong>Energy Cells</strong> for Surge power, green <strong>Repair Kits</strong> for vehicle condition, and gold <strong>Research Orbs</strong> for bonus points. Watch out for rocks, road barriers, and drifting logs!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="screenPause" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
+      <div class="panel compact-panel">
+        <h2>Expedition Paused</h2>
+        <p id="pauseLevelInfo" class="muted-text">Level 1 — Rainy Roads</p>
+        <div class="menu-actions">
+          <button id="btnResumeGame" class="btn btn-primary" type="button">Resume</button>
+          <button id="btnRestartFromPause" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btnInstructionsFromPause" class="btn btn-secondary" type="button">View Controls</button>
+          <button id="btnMenuFromPause" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <section id="screenLevelComplete" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Level Complete">
+      <div class="panel compact-panel">
+        <div class="badge-pill success">SECTOR CLEARED</div>
+        <h2 id="completeTitle">Level 1 Complete!</h2>
+        <p id="completeSubtitle" class="muted-text">Reached shelter safely.</p>
+        <div id="completeStats" class="stats-grid"></div>
+        <div class="menu-actions">
+          <button id="btnNextLevel" class="btn btn-primary" type="button">Continue to Next Sector →</button>
+          <button id="btnReplayLevel" class="btn btn-secondary" type="button">Replay Sector</button>
+          <button id="btnMenuFromComplete" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER OVERLAY -->
+    <section id="screenGameOver" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="panel compact-panel">
+        <div class="badge-pill danger">EXPEDITION FAILED</div>
+        <h2 id="gameOverTitle">Rover Disabled</h2>
+        <p id="gameOverReason" class="muted-text">Vehicle condition reached critical levels.</p>
+        <div id="gameOverStats" class="stats-grid"></div>
+        <div class="menu-actions">
+          <button id="btnRetryLevel" class="btn btn-primary" type="button">Try Again</button>
+          <button id="btnLevelSelectFromOver" class="btn btn-secondary" type="button">Select Sector</button>
+          <button id="btnMenuFromOver" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL VICTORY OVERLAY -->
+    <section id="screenVictory" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Campaign Victory">
+      <div class="panel wide-panel victory-panel">
+        <div class="badge-pill success">EXPEDITION ACCOMPLISHED</div>
+        <h2>MONSOON CONQUERED!</h2>
+        <p class="game-subtitle">
+          You piloted the Archimedes MK-IV through Rainy Roads, the Flooded Village, and Monsoon Survival to reach the Sanctuary Lighthouse!
+        </p>
+        <div id="victoryStats" class="stats-grid"></div>
+        <div class="menu-actions row-actions">
+          <button id="btnPlayAgainCampaign" class="btn btn-primary" type="button">Play From Level 1</button>
+          <button id="btnLevelSelectFromVictory" class="btn btn-secondary" type="button">Select Any Level</button>
+          <button id="btnMenuFromVictory" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts (ordered so file:// and HTTP/GitHub Pages both work cleanly) -->
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
