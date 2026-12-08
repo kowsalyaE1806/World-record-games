@@ -1,0 +1,9 @@
+{
+  "synthesizer": "Web Audio API (js/audio.js)",
+  "clips": [
+    "place.wav",
+    "rotate.wav",
+    "crystal.wav",
+    "victory.wav"
+  ]
+}
