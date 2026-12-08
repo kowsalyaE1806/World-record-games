@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Eclipse Aperture — Cosmic Strategy Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <div id="app" class="app-shell">
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="screen screen-home active" aria-label="Home Screen">
+      <div class="home-card glass-panel">
+        <div class="emblem-wrap">
+          <img src="assets/logo-emblem.svg" alt="Eclipse Aperture Emblem" class="home-emblem">
+        </div>
+        <div class="game-tag">G1070 &bull; COSMIC OPTICS PUZZLE</div>
+        <h1 class="game-title">ECLIPSE APERTURE</h1>
+        <p class="game-subtitle">
+          Shift celestial orbits, guide starlight through ancient apertures, and cast the exact eclipse shadow.
+        </p>
+
+        <div class="campaign-summary" id="homeStats">
+          <div class="stat-chip">
+            <span class="stat-label">Unlocked</span>
+            <span class="stat-value" id="homeUnlockedStat">1 / 3</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">Stars</span>
+            <span class="stat-value" id="homeStarsStat">0 / 9</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">Best Score</span>
+            <span class="stat-value" id="homeScoreStat">0</span>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button id="btnPlayNow" class="btn btn-primary btn-lg" type="button">
+            Launch Mission
+          </button>
+          <button id="btnLevelSelect" class="btn btn-secondary" type="button">
+            Select Level
+          </button>
+          <div class="home-sub-actions">
+            <button id="btnHowToPlayHome" class="btn btn-ghost" type="button">
+              How to Play
+            </button>
+            <button id="btnSoundHome" class="btn btn-ghost" type="button" aria-pressed="false">
+              Sound: ON
+            </button>
+            <button id="btnResetProgress" class="btn btn-ghost btn-danger-subtle" type="button">
+              Reset Progress
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="levelSelectScreen" class="screen screen-levels" aria-label="Level Selection">
+      <header class="levels-header glass-panel">
+        <button id="btnLevelBackHome" class="btn btn-ghost btn-sm" type="button">&larr; Home</button>
+        <div class="levels-title-group">
+          <h2>Select Celestial Sector</h2>
+          <p>Complete each eclipse alignment to unlock the next sector.</p>
+        </div>
+        <div class="levels-meta">
+          <span class="meta-pill" id="levelsTotalStars">&#9733; 0 / 9</span>
+          <span class="meta-pill" id="levelsTotalScore">Score: 0</span>
+        </div>
+      </header>
+
+      <div id="levelLockNotice" class="lock-notice" role="status" aria-live="polite"></div>
+
+      <div id="levelCardsGrid" class="level-cards-grid">
+        <!-- Populated dynamically by script.js -->
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="gameScreen" class="screen screen-game" aria-label="Game Arena">
+      <header class="hud-bar glass-panel">
+        <div class="hud-left">
+          <button id="btnGameHome" class="btn btn-ghost btn-sm" type="button" title="Home">Home</button>
+          <button id="btnGameLevels" class="btn btn-ghost btn-sm" type="button" title="Levels">Levels</button>
+          <div class="hud-level-pill">
+            <img id="hudLevelIcon" src="assets/solar-icon.svg" alt="" class="hud-level-icon">
+            <span id="hudLevelTitle">Level 1 &bull; Solar Alignment</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-metric">
+            <span class="metric-label">Score</span>
+            <span id="hudScore" class="metric-value">0</span>
+          </div>
+          <div class="hud-metric" id="hudMovesMetric">
+            <span class="metric-label">Moves</span>
+            <span id="hudMoves" class="metric-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btnHint" class="btn btn-accent btn-sm" type="button" title="Show Hint">Hint</button>
+          <button id="btnRestart" class="btn btn-ghost btn-sm" type="button" title="Restart Level">Restart</button>
+          <button id="btnSoundGame" class="btn btn-ghost btn-sm" type="button" title="Toggle Sound">Sound: ON</button>
+          <button id="btnPause" class="btn btn-secondary btn-sm" type="button" title="Pause Game">Pause</button>
+        </div>
+      </header>
+
+      <main class="canvas-stage">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="gameCanvas" aria-label="Eclipse Aperture Game Canvas"></canvas>
+
+          <div id="hintBanner" class="floating-banner hint-banner hidden" role="status">
+            <div class="banner-body">
+              <span class="banner-tag">GUIDANCE</span>
+              <span id="hintBannerText"></span>
+            </div>
+            <button id="btnCloseHint" class="banner-close" type="button" aria-label="Dismiss hint">&times;</button>
+          </div>
+
+          <div id="statusToast" class="floating-toast hidden" role="status" aria-live="polite"></div>
+        </div>
+      </main>
+
+      <footer class="telemetry-bar glass-panel">
+        <div class="objective-wrap">
+          <span class="obj-tag">OBJECTIVE</span>
+          <span id="objectiveText" class="obj-text">Align the Sun, Moon, and Earth through the target aperture.</span>
+        </div>
+        <div class="telemetry-pills">
+          <div id="condAperture" class="telemetry-pill pending">
+            <span class="pill-dot"></span>
+            <span id="condApertureText">Aperture Beam: 0%</span>
+          </div>
+          <div id="condEclipse" class="telemetry-pill pending">
+            <span class="pill-dot"></span>
+            <span id="condEclipseText">Eclipse Shadow: Pending</span>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- VICTORY SCREEN -->
+    <section id="victoryScreen" class="screen screen-victory" aria-label="Campaign Victory">
+      <div class="victory-card glass-panel">
+        <div class="victory-emblem">
+          <img src="assets/master-icon.svg" alt="Master Emblem" class="victory-icon">
+        </div>
+        <div class="game-tag victory-tag">ALL SECTORS ALIGNED</div>
+        <h2 class="victory-title">ECLIPSE MASTER VICTORY</h2>
+        <p class="victory-subtitle">
+          You have mastered solar, lunar, and reflected cosmic alignments across all 3 sectors!
+        </p>
+
+        <div class="victory-totals">
+          <div class="stat-chip">
+            <span class="stat-label">Campaign Score</span>
+            <span id="victoryTotalScore" class="stat-value">0</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">Total Stars</span>
+            <span id="victoryTotalStars" class="stat-value">0 / 9</span>
+          </div>
+        </div>
+
+        <div id="victoryBreakdown" class="victory-breakdown">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="victory-actions">
+          <button id="btnVictoryReplayAll" class="btn btn-primary" type="button">Play Again (Level 1)</button>
+          <button id="btnVictoryLevels" class="btn btn-secondary" type="button">Select Level</button>
+          <button id="btnVictoryHome" class="btn btn-ghost" type="button">Home</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL OVERLAYS -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <!-- PAUSE MODAL -->
+    <div id="pauseModal" class="modal-card glass-panel hidden">
+      <div class="modal-tag">GAME PAUSED</div>
+      <h3>Mission on Hold</h3>
+      <p class="modal-desc">Celestial orbits are suspended. Resume whenever you are ready.</p>
+      <div class="modal-actions-col">
+        <button id="btnResume" class="btn btn-primary" type="button">Resume</button>
+        <button id="btnPauseRestart" class="btn btn-secondary" type="button">Restart Level</button>
+        <button id="btnPauseHowTo" class="btn btn-ghost" type="button">How to Play</button>
+        <button id="btnPauseSound" class="btn btn-ghost" type="button">Sound: ON</button>
+        <div class="modal-row-split">
+          <button id="btnPauseLevels" class="btn btn-ghost" type="button">Levels</button>
+          <button id="btnPauseHome" class="btn btn-ghost" type="button">Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="howToModal" class="modal-card modal-wide glass-panel hidden">
+      <div class="modal-tag">FIELD MANUAL</div>
+      <h3>How to Play Eclipse Aperture</h3>
+      <div class="howto-grid">
+        <div class="howto-item">
+          <div class="howto-badge badge-sun">1</div>
+          <div>
+            <h4>Move Celestial Bodies</h4>
+            <p>Click or tap a celestial object (Sun, Moon, Earth, or Reflector) and tap an orbital alignment node &mdash; or drag and snap it directly along its orbit.</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-badge badge-aperture">2</div>
+          <div>
+            <h4>Channel Through the Aperture</h4>
+            <p>Position the Sun (or Solar Reflector in Level 3) so unobstructed light rays stream cleanly through the glowing <strong>Target Aperture</strong> gate.</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-badge badge-eclipse">3</div>
+          <div>
+            <h4>Form the Required Eclipse</h4>
+            <p><strong>Solar Eclipse:</strong> Place Moon between the Aperture beam and Earth so Moon&rsquo;s umbra falls on Earth.<br><strong>Lunar Eclipse:</strong> Place Moon behind Earth inside Earth&rsquo;s dark shadow cone.</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-badge badge-orbit">4</div>
+          <div>
+            <h4>Watch Obstacles &amp; Moves</h4>
+            <p>Dark asteroids block starlight. Moving Earth also carries Moon&rsquo;s orbit with it. Solve puzzles efficiently before running out of moves!</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions-row">
+        <button id="btnCloseHowTo" class="btn btn-primary" type="button">Got It</button>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE MODAL -->
+    <div id="completeModal" class="modal-card glass-panel hidden">
+      <div class="modal-tag success-tag">ALIGNMENT CONFIRMED</div>
+      <h3 id="completeTitle">Level Complete!</h3>
+      <p id="completeSubtitle" class="modal-desc">Total Solar Eclipse Achieved</p>
+
+      <div id="completeStars" class="stars-display" aria-label="Stars earned">
+        <span class="star">&#9733;</span>
+        <span class="star">&#9733;</span>
+        <span class="star">&#9733;</span>
+      </div>
+
+      <div class="score-breakdown">
+        <div class="breakdown-row">
+          <span>Moves Used</span>
+          <strong id="completeMoves">3</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Base Clear Bonus</span>
+          <strong id="completeBaseScore">+1000</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>Efficiency Bonus</span>
+          <strong id="completeBonusScore">+500</strong>
+        </div>
+        <div class="breakdown-row total">
+          <span>Level Score</span>
+          <strong id="completeTotalScore">1500</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions-col">
+        <button id="btnNextLevel" class="btn btn-primary" type="button">Next Level &rarr;</button>
+        <div class="modal-row-split">
+          <button id="btnCompleteReplay" class="btn btn-secondary" type="button">Restart</button>
+          <button id="btnCompleteLevels" class="btn btn-ghost" type="button">Levels</button>
+          <button id="btnCompleteHome" class="btn btn-ghost" type="button">Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAILURE MODAL -->
+    <div id="failModal" class="modal-card glass-panel hidden">
+      <div class="modal-tag danger-tag">ALIGNMENT FAILED</div>
+      <h3>Out of Moves</h3>
+      <p id="failReason" class="modal-desc">
+        The alignment window closed before the eclipse shadow locked onto the target.
+      </p>
+      <div class="modal-actions-col">
+        <button id="btnFailRestart" class="btn btn-primary" type="button">Restart Level</button>
+        <div class="modal-row-split">
+          <button id="btnFailLevels" class="btn btn-ghost" type="button">Select Level</button>
+          <button id="btnFailHome" class="btn btn-ghost" type="button">Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

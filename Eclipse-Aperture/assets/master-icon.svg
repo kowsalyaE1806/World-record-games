@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="mRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+  </defs>
+  <polygon points="32,6 56,20 56,44 32,58 8,44 8,20" fill="none" stroke="url(#mRing)" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="15" fill="#facc15" opacity="0.9"/>
+  <circle cx="34" cy="32" r="12" fill="#090d22"/>
+  <line x1="6" y1="32" x2="20" y2="32" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="44" y1="32" x2="58" y2="32" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+</svg>
