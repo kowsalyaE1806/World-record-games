@@ -45,10 +45,3 @@ Ruins-Mapping/
 └── docs/
     └── ARCHITECTURE.md      # Technical architecture & level puzzle guide
 ```
-
-## Deploying to GitHub Pages
-
-1. Push the `Ruins-Mapping` repository to GitHub.
-2. Open your repository **Settings → Pages**.
-3. Under **Build and deployment**, set Source to **Deploy from a branch**, select **`main`** (and **`/ (root)`**), and click **Save**.
-4. Your live site will publish at `https://<username>.github.io/Ruins-Mapping/`.
