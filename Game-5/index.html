@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amber Spectroscope — Optical Logic Laboratory</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="lab-backdrop"></div>
+
+  <!-- MAIN MENU SCREEN -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-shell">
+      <div class="menu-header-bar">
+        <span class="lab-tag">OPTICS RESEARCH DIVISION // SECTOR 07</span>
+        <div class="audio-controls">
+          <button class="btn btn-chip js-toggle-music" type="button">Music: ON</button>
+          <button class="btn btn-chip js-toggle-sfx" type="button">SFX: ON</button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <img src="assets/images/logo.svg" alt="Amber Spectroscope Emblem" class="hero-logo" />
+        <h1 class="game-title">AMBER <span>SPECTROSCOPE</span></h1>
+        <p class="game-tagline">
+          Manipulate coherent light beams using precision mirrors, chromatic prisms, and refractive lenses to energize laboratory target crystals.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-start-game" class="btn btn-amber btn-lg" type="button">Start Game</button>
+          <button id="btn-open-levels" class="btn btn-cyan btn-lg" type="button">Level Select</button>
+          <button id="btn-open-instructions" class="btn btn-outline btn-lg" type="button">Instructions</button>
+        </div>
+
+        <div class="menu-highlights">
+          <div class="highlight-pill"><span class="dot amber"></span> Specular Mirrors</div>
+          <div class="highlight-pill"><span class="dot violet"></span> Chromatic Prisms</div>
+          <div class="highlight-pill"><span class="dot cyan"></span> Focusing Lenses</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL SELECTION SCREEN -->
+  <section id="screen-levels" class="screen">
+    <div class="panel-container">
+      <div class="screen-topbar">
+        <div>
+          <span class="lab-tag">LABORATORY EXPERIMENTS</span>
+          <h2>Select Experiment Level</h2>
+        </div>
+        <button id="btn-levels-back" class="btn btn-outline" type="button">← Back to Menu</button>
+      </div>
+      <div id="level-cards-grid" class="level-cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- INSTRUCTIONS SCREEN -->
+  <section id="screen-instructions" class="screen">
+    <div class="panel-container instructions-panel">
+      <div class="screen-topbar">
+        <div>
+          <span class="lab-tag">LABORATORY MANUAL</span>
+          <h2>Optical Bench Instructions</h2>
+        </div>
+        <button id="btn-instructions-back" class="btn btn-outline" type="button">← Back</button>
+      </div>
+
+      <div class="instructions-grid">
+        <div class="guide-card">
+          <h3>1. Specular Mirrors</h3>
+          <p>Click any mirror on the board to cycle through 4 angles (<code>|</code>, <code>/</code>, <code>—</code>, <code>\</code>). Light reflects symmetrically off the mirror plane.</p>
+        </div>
+        <div class="guide-card">
+          <h3>2. Dispersion Prisms</h3>
+          <p>Point the prism's sharp apex toward an incoming <strong>White</strong> beam to split it into <strong>Amber</strong>, <strong>Violet</strong>, and <strong>Cyan</strong> beams. The orange frosted base absorbs light.</p>
+        </div>
+        <div class="guide-card">
+          <h3>3. Biconvex Optical Lenses</h3>
+          <p>Beams entering within 45° of the lens's dashed optical axis refract onto that axis and become <strong>Focused</strong> — required to ignite the Final Amber Crystal.</p>
+        </div>
+        <div class="guide-card">
+          <h3>4. Controls &amp; Scoring</h3>
+          <p>Select a component in the right panel (or drag it) and click an empty grid cell to place it. <strong>Right-click</strong> any placed item to return it. Beat par moves and timer for 3 stars!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section id="screen-game" class="screen">
+    <header class="game-hud">
+      <div class="hud-left">
+        <span id="hud-level-code" class="lab-tag">EXP-01</span>
+        <h2 id="hud-level-title">Light Basics</h2>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-box">
+          <span class="metric-label">SCORE</span>
+          <strong id="hud-score">1000</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">MOVES</span>
+          <strong id="hud-moves">0</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">TIMER</span>
+          <strong id="hud-timer">03:00</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-hint" class="btn btn-amber-soft" type="button" title="Shortcut: H">Hint</button>
+        <button id="btn-reset" class="btn btn-outline" type="button">Reset</button>
+        <button id="btn-pause" class="btn btn-outline" type="button" title="Shortcut: P">Pause</button>
+        <button class="btn btn-chip js-toggle-music" type="button">Music: ON</button>
+        <button class="btn btn-chip js-toggle-sfx" type="button">SFX: ON</button>
+        <button id="btn-hud-menu" class="btn btn-outline" type="button">Menu</button>
+      </div>
+    </header>
+
+    <main class="workspace-layout">
+      <div class="board-column">
+        <div class="target-bar">
+          <span class="target-bar-label">CRYSTAL STATUS:</span>
+          <div id="target-status-pills" class="target-pills"></div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="optics-canvas"></canvas>
+        </div>
+
+        <div id="lab-telemetry" class="lab-telemetry info">
+          Initializing optical bench...
+        </div>
+      </div>
+
+      <aside class="component-panel">
+        <div class="panel-header">
+          <span class="lab-tag">INVENTORY TRAY</span>
+          <h3>Optical Components</h3>
+        </div>
+
+        <div class="tool-list">
+          <button id="tool-mirror" class="tool-card" type="button">
+            <div class="tool-icon mirror-icon">╱</div>
+            <div class="tool-meta">
+              <strong>Mirror</strong>
+              <small>45° Specular Reflection</small>
+            </div>
+            <span id="count-mirror" class="tool-count">×0</span>
+          </button>
+
+          <button id="tool-prism" class="tool-card" type="button">
+            <div class="tool-icon prism-icon">△</div>
+            <div class="tool-meta">
+              <strong>Dispersion Prism</strong>
+              <small>Splits White Spectrum</small>
+            </div>
+            <span id="count-prism" class="tool-count">×0</span>
+          </button>
+
+          <button id="tool-lens" class="tool-card" type="button">
+            <div class="tool-icon lens-icon">⬭</div>
+            <div class="tool-meta">
+              <strong>Optical Lens</strong>
+              <small>Refracts 45° &amp; Focuses</small>
+            </div>
+            <span id="count-lens" class="tool-count">×0</span>
+          </button>
+
+          <button id="tool-remove" class="tool-card tool-remove-card" type="button">
+            <div class="tool-icon">↺</div>
+            <div class="tool-meta">
+              <strong>Recall / Remove</strong>
+              <small>Return Placed Optic</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="orientation-box">
+          <div>
+            <span class="metric-label">PLACEMENT ANGLE</span>
+            <strong id="ghost-rot-label">45° (/ / E)</strong>
+          </div>
+          <button id="btn-rotate-tool" class="btn btn-cyan" type="button">Rotate (R)</button>
+        </div>
+
+        <div class="tool-info-card">
+          <h4 id="selected-tool-title">Optical Calibration Ready</h4>
+          <p id="selected-tool-desc">Click any mounted optic on the grid to rotate it, or pick an instrument above to place it.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="overlay-pause" class="modal-overlay">
+      <div class="modal-card">
+        <span class="lab-tag">BENCH STANDBY</span>
+        <h2>Experiment Paused</h2>
+        <p>Optical emitters and containment timer are temporarily suspended.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-amber" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-cyan" type="button">Restart Level</button>
+          <button id="btn-pause-instructions" class="btn btn-outline" type="button">Instructions</button>
+          <button id="btn-pause-menu" class="btn btn-outline" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <div id="overlay-complete" class="modal-overlay">
+      <div class="modal-card">
+        <span class="lab-tag">CALIBRATION VERIFIED</span>
+        <h2 id="complete-title">Experiment Complete!</h2>
+        <div id="complete-stars" class="stars-display">★★★</div>
+        <div id="complete-breakdown" class="stats-box"></div>
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-amber" type="button">Next Level →</button>
+          <button id="btn-complete-replay" class="btn btn-outline" type="button">Replay</button>
+          <button id="btn-complete-menu" class="btn btn-outline" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="overlay-gameover" class="modal-overlay">
+      <div class="modal-card danger-card">
+        <span class="lab-tag">CONTAINMENT TIMEOUT</span>
+        <h2>Experiment Failed</h2>
+        <p>The containment timer expired before all target crystals reached resonance.</p>
+        <div id="gameover-stats" class="stats-box"></div>
+        <div class="modal-actions">
+          <button id="btn-gameover-retry" class="btn btn-amber" type="button">Retry Level</button>
+          <button id="btn-gameover-levels" class="btn btn-cyan" type="button">Level Select</button>
+          <button id="btn-gameover-menu" class="btn btn-outline" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL VICTORY SCREEN -->
+  <section id="screen-victory" class="screen">
+    <div class="menu-shell">
+      <div class="hero-card victory-card">
+        <img src="assets/images/logo.svg" alt="Amber Spectroscope Mastery" class="hero-logo" />
+        <span class="lab-tag">FINAL AMBER CRYSTAL ENERGIZED</span>
+        <h1 class="game-title">AMBER EXPERIMENT <span>COMPLETE</span></h1>
+        <p class="game-tagline">
+          Outstanding optical engineering! You mastered mirror reflection, chromatic dispersion, and lens focusing across all laboratory experiments.
+        </p>
+        <div id="victory-stats" class="stats-box"></div>
+        <div class="menu-actions">
+          <button id="btn-victory-replay" class="btn btn-amber btn-lg" type="button">Play Again</button>
+          <button id="btn-victory-levels" class="btn btn-cyan btn-lg" type="button">Level Select</button>
+          <button id="btn-victory-menu" class="btn btn-outline btn-lg" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/audio.js"></script>
+  <script src="js/optics.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
